@@ -152,6 +152,8 @@ dd {
   display: contents;
 }
 .co-logo img {
+  flex: none;
+  object-fit: contain;
   width: auto;
   height: auto;
 }
@@ -278,6 +280,10 @@ dd {
 }
 /* Same visual weight for every logo: wordmarks are capped by width, emblems by height. */
 .exp-banner img {
+  /* Never let flexbox shrink the logo: Safari can squeeze a flex-item image whose width is capped
+     by max-width (DIC, the widest logo) down to nothing. */
+  flex: none;
+  object-fit: contain;
   width: auto;
   height: auto;
   max-width: calc(12.5rem * var(--logo-scale, 1));
