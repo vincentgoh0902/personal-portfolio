@@ -1,33 +1,54 @@
 ---
 import SectionHeading from './SectionHeading.astro';
 import Figures from './Figures.astro';
+import CompanyBanner from './CompanyBanner.astro';
 import { experience } from '../data/site';
+
+// Every bullet list gets an id so its "Show more" button can point at it.
+let listId = 0;
+const lists = experience.map((job) => ({
+  job,
+  main: job.points.length ? { id: `pts-${listId++}`, points: job.points, key: job.keyPoint ?? 0 } : null,
+  projects: (job.projects ?? []).map((proj) => ({ proj, id: `pts-${listId++}`, key: proj.keyPoint ?? 0 })),
+}));
 ---
 
 <section id="experience" class="mx-auto max-w-5xl px-4 pb-8">
   <SectionHeading title="Experience" subtitle="Internships building data products, LLM systems and analytics in Singapore's public and private sectors." />
 
-  <ol class="divide-y divide-[var(--border)]">
-    {experience.map((job) => (
-      <li class="grid gap-2 py-8 first:pt-0 last:pb-0 sm:grid-cols-[14.5rem_1fr] sm:gap-8">
-        <p class="font-mono text-[0.8125rem] text-[var(--muted)] sm:pt-2">{job.period}</p>
+  <!-- Phones: a sideways swipe row of panels (see .exp-swipe in global.css). From 640px: ruled entries. -->
+  <p class="exp-count font-mono text-[0.8125rem] text-[var(--muted)]" aria-hidden="true">
+    <span data-exp-index>1</span> / {experience.length} · swipe for more →
+  </p>
+  <ol class="exp-swipe divide-y divide-[var(--border)]" tabindex="0" aria-label="Experience, newest first">
+    {lists.map(({ job, main, projects }) => (
+      <li class="exp-item grid gap-3 py-8 first:pt-0 last:pb-0 sm:grid-cols-[14.5rem_1fr] sm:gap-8">
+        <!-- Left column on desktop (logo above the date); top of the panel on phones. -->
+        <div class="exp-side">
+          <CompanyBanner name={job.banner ?? job.logo} wide={job.bannerWide} animated={job.bannerAnimated} scale={job.logoScale} />
+          <p class="font-mono text-[0.8125rem] text-[var(--muted)] sm:pt-2">{job.period}</p>
+        </div>
         <article class="max-w-[34rem]">
           <h3 class="text-lg font-semibold">
             {job.role} <span class="font-normal text-[var(--muted)]" aria-hidden="true">·</span><span class="sr-only">at</span> {job.company}
           </h3>
-          <p class="mt-2"><Figures text={job.summary} /></p>
-          {job.points.length > 0 && (
-            <ul class="mt-4 list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed marker:text-[var(--muted)]">
-              {job.points.map((p) => <li><Figures text={p} /></li>)}
-            </ul>
+          <p class="mt-3"><Figures text={job.summary} /></p>
+          {main && (
+            <>
+              <ul id={main.id} data-points class="mt-4 list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed marker:text-[var(--muted)]">
+                {main.points.map((p, i) => <li class:list={[i === main.key && 'is-key']}><Figures text={p} /></li>)}
+              </ul>
+              {main.points.length > 1 && <button type="button" class="fold-toggle text-link" aria-controls={main.id} aria-expanded="true" data-count={main.points.length - 1} hidden>Show more</button>}
+            </>
           )}
-          {job.projects?.map((proj) => (
+          {projects.map(({ proj, id, key }) => (
             <div class="mt-6">
               <h4 class="font-semibold">{proj.name}</h4>
               <p class="mt-1"><Figures text={proj.summary} /></p>
-              <ul class="mt-3 list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed marker:text-[var(--muted)]">
-                {proj.points.map((p) => <li><Figures text={p} /></li>)}
+              <ul id={id} data-points class="mt-3 list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed marker:text-[var(--muted)]">
+                {proj.points.map((p, i) => <li class:list={[i === key && 'is-key']}><Figures text={p} /></li>)}
               </ul>
+              {proj.points.length > 1 && <button type="button" class="fold-toggle text-link" aria-controls={id} aria-expanded="true" data-count={proj.points.length - 1} hidden>Show more</button>}
             </div>
           ))}
           <p class="mt-4 font-mono text-[0.8125rem] text-[var(--muted)]">{job.tags.map((t, i, a) => <span class="whitespace-nowrap">{t}{i < a.length - 1 && ' ·'}</span>).reduce((acc, el) => [...acc, ' ', el], [] as any[]).slice(1)}</p>
@@ -36,3 +57,46 @@ import { experience } from '../data/site';
     ))}
   </ol>
 </section>
+
+<!--
+  Phones only: fold each bullet list down to its key bullet (the one with the headline number),
+  with a "Show N more" link. Inline so it runs before first paint, avoiding a jump.
+  Without JS, or from 640px up, every bullet shows.
+-->
+<script is:inline>
+  (() => {
+    const phone = matchMedia('(max-width: 39.99rem)');
+    const buttons = [...document.querySelectorAll('.fold-toggle')];
+    const apply = () => {
+      for (const btn of buttons) {
+        const list = document.getElementById(btn.getAttribute('aria-controls'));
+        if (!list) continue;
+        const folded = phone.matches && btn.dataset.open !== 'true';
+        list.toggleAttribute('data-folded', folded);
+        btn.hidden = !phone.matches;
+        btn.setAttribute('aria-expanded', String(!folded));
+        const n = Number(btn.dataset.count);
+        btn.textContent = folded ? `Show ${n} more` : 'Show less';
+      }
+    };
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        btn.dataset.open = String(btn.dataset.open !== 'true');
+        apply();
+      });
+    }
+    phone.addEventListener('change', apply);
+    apply();
+
+    // Swipe row counter: whichever panel is mostly in view.
+    const row = document.querySelector('.exp-swipe');
+    const index = document.querySelector('[data-exp-index]');
+    if (row && index && 'IntersectionObserver' in window) {
+      const items = [...row.children];
+      const seen = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) index.textContent = String(items.indexOf(e.target) + 1);
+      }, { root: row, threshold: 0.6 });
+      items.forEach((el) => seen.observe(el));
+    }
+  })();
+</script>

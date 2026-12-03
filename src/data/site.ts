@@ -22,11 +22,25 @@ export const profile = {
 export type Experience = {
   role: string;
   company: string;
+  // Initials shown in the logo tile until a logo file is added.
+  mark: string;
+  // File name (no extension) of the company logo in src/assets/logos/. If no such file exists, the mark is shown instead.
+  logo?: string;
+  // Bigger logo for the phone swipe panels (the full wordmark is fine there). Defaults to `logo`.
+  banner?: string;
+  // Optional animated version of the banner in src/assets/logos/animated/ (still `banner` is used for reduced motion).
+  bannerAnimated?: string;
+  // Optional wider banner for laptops/desktops only (e.g. the emblem plus the full name). Phones keep `banner`.
+  bannerWide?: string;
+  // Shrinks (or grows) this company's logos so heavy, solid logos don't outweigh the others. 1 = default.
+  logoScale?: number;
   period: string;
   summary: string;
   points: string[];
+  // On phones only this bullet (0-based) shows until "Show more" is tapped. Defaults to the first.
+  keyPoint?: number;
   // Optional: several projects under one role, each shown as its own sub-heading.
-  projects?: { name: string; summary: string; points: string[] }[];
+  projects?: { name: string; summary: string; points: string[]; keyPoint?: number }[];
   tags: string[];
 };
 
@@ -34,12 +48,17 @@ export const experience: Experience[] = [
   {
     role: 'Data Science Intern',
     company: 'GovTech Singapore',
+    mark: 'GT',
+    logo: 'govtech',
+    banner: 'govtech-full',
+    bannerAnimated: 'govtech-full',
     period: 'Jul 2026 – Present',
     summary: 'Building internal tools on Databricks, from prototype to production.',
     points: [],
     projects: [
       {
         name: 'GRC AI Alerter',
+        keyPoint: 1,
         summary:
           'An LLM tool that checks product teams’ operational documents against 16 IM8 access controls, so gaps turn up before an audit instead of during it. Piloted with 13 product teams on over 1,300 documents.',
         points: [
@@ -50,6 +69,7 @@ export const experience: Experience[] = [
       },
       {
         name: 'CSAT Reporting Platform',
+        keyPoint: 0,
         summary:
           'Replaced a manual, spreadsheet-based reporting process with a self-service web app, now in production.',
         points: [
@@ -64,9 +84,13 @@ export const experience: Experience[] = [
   {
     role: 'Data Science Intern',
     company: 'CPF Board',
+    mark: 'CPF',
+    logo: 'cpf',
+    bannerWide: 'cpf-full',
     period: 'Aug 2025 – Jan 2026',
     summary:
       'Built an AI agent that helps analysts find the right data in a large data warehouse, as part of a multi-agent analytics assistant.',
+    keyPoint: 1,
     points: [
       'Built a RAG agent that maps plain-language questions to the right tables and generates PySpark queries for them',
       'Designed a query-rewriting module with DSPy that raised retrieval accuracy (Recall@10) from 63% to 90% on a test set',
@@ -77,9 +101,13 @@ export const experience: Experience[] = [
   {
     role: 'Data Analyst Intern',
     company: 'DIC Asia Pacific',
+    mark: 'DIC',
+    logo: 'dic',
+    logoScale: 0.8,
     period: 'Jun 2025 – Aug 2025',
     summary:
       'Built the department’s first Power BI dashboard, bringing together HR data from 21 APAC entities for the first time.',
+    keyPoint: 1,
     points: [
       'Integrated multi-entity HR data with Power Query and a unified data model, enabling the first cross-entity analysis of productivity and cost',
       'Automated monthly reporting with an auto-refreshing dashboard and DAX KPIs, saving about three days of work each cycle',
@@ -125,6 +153,8 @@ export const projects: Project[] = [
 
 export const education = {
   school: 'National University of Singapore',
+  // Logo file in src/assets/logos/ (nus.png, with nus-dark.png for the dark theme).
+  logo: 'nus',
   degree: 'BSc Data Science and Analytics (Hons)',
   period: 'Aug 2023 – May 2027 (expected)',
   coursework: [

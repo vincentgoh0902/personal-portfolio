@@ -1,0 +1,80 @@
+---
+// The big company logo for an Experience entry: top of the swipe panel on phones, left column on desktop.
+// Sits straight on the page (transparent logo files), so each logo can have a dark-theme twin:
+// `<name>-dark` next to `<name>` is shown when the dark theme is on.
+// If `animated` names a .webp in src/assets/logos/animated/ (with an optional `-dark` twin), that plays,
+// and visitors who prefer reduced motion get the still file instead.
+// If `wide` is given, that file (and its `-dark` twin) replaces the banner from 640px up; phones keep `name`.
+// Decorative: the company name is written in the entry's title.
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.{svg,png,jpg,jpeg,webp}', { eager: true });
+// Served as-is (no resizing), so the animation survives the build.
+const animatedFiles = import.meta.glob<string>('../assets/logos/animated/*.webp', { eager: true, query: '?url', import: 'default' });
+
+interface Props {
+  name?: string;
+  wide?: string;
+  animated?: string;
+  scale?: number;
+  // 'start' left-aligns the logo on phones (for sections that aren't swipe panels, like Education).
+  align?: 'center' | 'start';
+}
+const { name, wide, animated, scale = 1, align = 'center' } = Astro.props;
+
+const byName = <T,>(map: Record<string, T>, n?: string) =>
+  n ? Object.entries(map).find(([p]) => p.split('/').pop()!.replace(/\.[^.]+$/, '') === n)?.[1] : undefined;
+
+// Fit inside a 240 × 88 box without cropping or squashing (CSS scales it down further).
+const fit = (w: number, h: number) => {
+  const s = Math.min(240 / w, 88 / h);
+  return { width: Math.round(w * s), height: Math.round(h * s) };
+};
+
+const variant = async (base: string | undefined, anim: string | undefined, theme: 'light' | 'dark') => {
+  const suffix = theme === 'dark' ? '-dark' : '';
+  const still = byName(files, base && `${base}${suffix}`)?.default;
+  if (!still) return undefined;
+  const moving = byName(animatedFiles, anim && `${anim}${suffix}`);
+  const dims = fit(still.width, still.height);
+  const reduced = moving ? await getImage({ src: still, ...dims, densities: [2], format: 'webp' }) : undefined;
+  return { theme, still, moving, dims, reduced };
+};
+
+// One set of light/dark variants per screen size: `name` everywhere, or `name` on phones and `wide` from 640px.
+const set = async (base: string | undefined, anim: string | undefined) => {
+  const light = await variant(base, anim, 'light');
+  const dark = await variant(base, anim, 'dark');
+  return light ? { hasDark: !!dark, variants: [light, dark].filter((v) => v !== undefined) } : undefined;
+};
+const main = await set(name, animated);
+const wideSet = wide ? await set(wide, undefined) : undefined;
+const groups = [
+  main && { cls: wideSet ? 'banner-phone' : undefined, ...main },
+  wideSet && { cls: 'banner-desktop', ...wideSet },
+].filter(Boolean) as { cls?: string; hasDark: boolean; variants: NonNullable<Awaited<ReturnType<typeof variant>>>[] }[];
+---
+
+{main && (
+  <div class:list={['exp-banner', align === 'start' && 'exp-banner--start']} style={scale !== 1 ? `--logo-scale: ${scale}` : undefined} aria-hidden="true">
+    {groups.map((g) => (
+    <span class:list={['banner-set', g.cls]}>
+    {g.variants.map((v) => (
+      <span class:list={['logo-variant', g.hasDark && `logo-${v.theme}`]}>
+        {v.moving ? (
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset={v.reduced!.srcSet.attribute || v.reduced!.src} />
+            <img src={v.moving} alt="" {...v.dims} loading="lazy" decoding="async" />
+          </picture>
+        ) : v.still.format === 'svg' ? (
+          <Image src={v.still} alt="" {...v.dims} />
+        ) : (
+          <Image src={v.still} alt="" {...v.dims} densities={[1, 2, 3]} format="webp" quality={85} />
+        )}
+      </span>
+    ))}
+    </span>
+    ))}
+  </div>
+)}

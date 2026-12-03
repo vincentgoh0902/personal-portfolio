@@ -1,8 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
+import CompanyMark from './CompanyMark.astro';
 import headshot from '../assets/headshot.jpg';
-import { profile } from '../data/site';
+import { profile, experience } from '../data/site';
 ---
 
 <section id="top" class="pt-32 pb-8 md:pt-28">
@@ -29,6 +30,19 @@ import { profile } from '../data/site';
       {profile.summary.join(' ')}
     </p>
     <p class="mt-4 max-w-2xl font-medium">{profile.availability}</p>
+
+    <!-- Where he's worked, at a glance: the same tiles as the Experience entries. -->
+    <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <p class="w-full font-mono text-[0.8125rem] text-[var(--muted)] sm:w-auto">Interned at</p>
+      <ul class="contents">
+        {experience.map((job) => (
+          <li class="flex items-center gap-2 text-[0.9375rem] font-medium">
+            <CompanyMark mark={job.mark} logo={job.logo} size="sm" scale={job.logoScale} />
+            {job.company}
+          </li>
+        ))}
+      </ul>
+    </div>
 
     <div class="mt-7 flex flex-wrap gap-3">
       <a href={`mailto:${profile.email}`} class="btn btn-primary">

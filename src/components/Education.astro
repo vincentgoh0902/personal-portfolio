@@ -1,5 +1,6 @@
 ---
 import SectionHeading from './SectionHeading.astro';
+import CompanyBanner from './CompanyBanner.astro';
 import { education } from '../data/site';
 ---
 
@@ -7,17 +8,22 @@ import { education } from '../data/site';
   <SectionHeading title="Education" />
 
   <div class="grid gap-2 sm:grid-cols-[14.5rem_1fr] sm:gap-8">
-    <p class="font-mono text-[0.8125rem] text-[var(--muted)] sm:pt-2">{education.period}</p>
+    <!-- Same left column as Experience: logo above the date. On phones the logo sits left, above the date. -->
+    <div class="exp-side">
+      <CompanyBanner name={education.logo} align="start" />
+      <p class="font-mono text-[0.8125rem] text-[var(--muted)] sm:pt-2">{education.period}</p>
+    </div>
     <div>
       <h3 class="text-lg font-semibold">{education.school}</h3>
       <p class="mt-1">{education.degree}</p>
 
       <h4 class="mt-6 font-mono text-[0.8125rem] text-[var(--muted)]">Relevant coursework</h4>
-      <!-- One wrapped line, joined with " · " like the tag lines; each course stays unbroken. -->
-      <ul class="mt-2 max-w-[34rem] text-[0.9375rem] leading-relaxed">
-        {education.coursework.map((c, i, a) => (
-          <li class="inline">
-            <span class="whitespace-nowrap"><span class="font-mono text-[0.8125rem] text-[var(--muted)]">{c.code}</span> {c.name}</span>{i < a.length - 1 && <span class="text-[var(--muted)]" aria-hidden="true"> · </span>}
+      <!-- One course per row: the code in a fixed mono column, the name beside it, so both line up. -->
+      <ul class="mt-3 max-w-[34rem] space-y-1.5 text-[0.9375rem] leading-relaxed">
+        {education.coursework.map((c) => (
+          <li class="grid grid-cols-[4.75rem_1fr] items-baseline gap-x-3">
+            <span class="font-mono text-[0.8125rem] text-[var(--muted)]">{c.code}</span>
+            <span>{c.name}</span>
           </li>
         ))}
       </ul>

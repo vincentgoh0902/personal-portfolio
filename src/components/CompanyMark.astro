@@ -1,0 +1,49 @@
+---
+// A small company logo: the file named `<logo>.(svg|png|jpg|jpeg|webp)` in src/assets/logos/,
+// set straight on the page (no plate), with a `<logo>-dark` twin used under the dark theme if present.
+// Without a file it falls back to a bordered square with the company's initials in mono. Decorative: the company
+// name is always written out beside it.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.{svg,png,jpg,jpeg,webp}', { eager: true });
+
+interface Props {
+  mark: string;
+  logo?: string;
+  size?: 'sm' | 'md';
+  scale?: number;
+}
+const { mark, logo, size = 'md', scale = 1 } = Astro.props;
+
+const src = logo
+  ? Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.[^.]+$/, '') === logo)?.[1].default
+  : undefined;
+const srcDark = logo
+  ? Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.[^.]+$/, '') === `${logo}-dark`)?.[1].default
+  : undefined;
+// Fit inside a box (square-ish emblems get the full height; wide wordmarks are capped by width).
+const box = size === 'sm' ? { w: 64, h: 32 } : { w: 80, h: 40 };
+const fit = (img: ImageMetadata) => {
+  const s = Math.min(box.w / img.width, box.h / img.height);
+  return { width: Math.round(img.width * s), height: Math.round(img.height * s) };
+};
+const variants = [
+  src && { img: src, cls: srcDark ? 'logo-light' : undefined },
+  srcDark && { img: srcDark, cls: 'logo-dark' },
+].filter(Boolean) as { img: ImageMetadata; cls?: string }[];
+---
+
+{src ? (
+  <span class:list={['co-logo', `co-logo--${size}`]} style={scale !== 1 ? `--logo-scale: ${scale}` : undefined} aria-hidden="true">
+    {variants.map(({ img, cls }) => (
+      <span class:list={['logo-variant', cls]}>
+        {img.format === 'svg'
+          ? <Image src={img} alt="" {...fit(img)} />
+          : <Image src={img} alt="" {...fit(img)} densities={[1, 2, 3]} format="webp" quality={85} />}
+      </span>
+    ))}
+  </span>
+) : (
+  <span class:list={['co-mark', `co-mark--${size}`]} aria-hidden="true">{mark}</span>
+)}
