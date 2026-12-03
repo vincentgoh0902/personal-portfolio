@@ -39,8 +39,8 @@ const variants = [
     {variants.map(({ img, cls }) => (
       <span class:list={['logo-variant', cls]}>
         {img.format === 'svg'
-          ? <Image src={img} alt="" {...fit(img)} />
-          : <Image src={img} alt="" {...fit(img)} densities={[1, 2, 3]} format="webp" quality={85} />}
+          ? <Image src={img} alt="" {...fit(img)} loading="eager" decoding="async" />
+          : <Image src={img} alt="" {...fit(img)} densities={[1, 2, 3]} format="webp" quality={85} loading="eager" decoding="async" />}
       </span>
     ))}
   </span>

@@ -5,6 +5,9 @@
 // If `animated` names a .webp in src/assets/logos/animated/ (with an optional `-dark` twin), that plays,
 // and visitors who prefer reduced motion get the still file instead.
 // If `wide` is given, that file (and its `-dark` twin) replaces the banner from 640px up; phones keep `name`.
+// Still logos load eagerly: they're a few KB each, and Safari can skip lazy images that have no
+// size before they load (these are sized by CSS max-width/max-height), leaving the logo blank.
+// Only the animated GovTech file stays lazy, as it's ~180KB.
 // Decorative: the company name is written in the entry's title.
 import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -68,9 +71,9 @@ const groups = [
             <img src={v.moving} alt="" {...v.dims} loading="lazy" decoding="async" />
           </picture>
         ) : v.still.format === 'svg' ? (
-          <Image src={v.still} alt="" {...v.dims} />
+          <Image src={v.still} alt="" {...v.dims} loading="eager" decoding="async" />
         ) : (
-          <Image src={v.still} alt="" {...v.dims} densities={[1, 2, 3]} format="webp" quality={85} />
+          <Image src={v.still} alt="" {...v.dims} densities={[1, 2, 3]} format="webp" quality={85} loading="eager" decoding="async" />
         )}
       </span>
     ))}
