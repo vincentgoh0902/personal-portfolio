@@ -37,7 +37,10 @@ export type Experience = {
   period: string;
   summary: string;
   points: string[];
-  // On phones only this bullet (0-based) shows until "Show more" is tapped. Defaults to the first.
+  // Phones: fold this role's bullet lists down to one key bullet with a "Show N more" link.
+  // Only worth it for the tallest card (it sets the swipe row's height); shorter cards show everything.
+  fold?: boolean;
+  // When folded, the bullet (0-based) that stays visible. Defaults to the first.
   keyPoint?: number;
   // Optional: several projects under one role, each shown as its own sub-heading.
   projects?: { name: string; summary: string; points: string[]; keyPoint?: number }[];
@@ -52,6 +55,7 @@ export const experience: Experience[] = [
     logo: 'govtech',
     banner: 'govtech-full',
     bannerAnimated: 'govtech-full',
+    fold: true,
     period: 'Jul 2026 – Present',
     summary: 'Building internal tools on Databricks, from prototype to production.',
     points: [],

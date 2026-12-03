@@ -38,7 +38,7 @@ const lists = experience.map((job) => ({
               <ul id={main.id} data-points class="mt-4 list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed marker:text-[var(--muted)]">
                 {main.points.map((p, i) => <li class:list={[i === main.key && 'is-key']}><Figures text={p} /></li>)}
               </ul>
-              {main.points.length > 1 && <button type="button" class="fold-toggle text-link" aria-controls={main.id} aria-expanded="true" data-count={main.points.length - 1} hidden>Show more</button>}
+              {job.fold && main.points.length > 1 && <button type="button" class="fold-toggle text-link" aria-controls={main.id} aria-expanded="true" data-count={main.points.length - 1} hidden>Show more</button>}
             </>
           )}
           {projects.map(({ proj, id, key }) => (
@@ -48,7 +48,7 @@ const lists = experience.map((job) => ({
               <ul id={id} data-points class="mt-3 list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed marker:text-[var(--muted)]">
                 {proj.points.map((p, i) => <li class:list={[i === key && 'is-key']}><Figures text={p} /></li>)}
               </ul>
-              {proj.points.length > 1 && <button type="button" class="fold-toggle text-link" aria-controls={id} aria-expanded="true" data-count={proj.points.length - 1} hidden>Show more</button>}
+              {job.fold && proj.points.length > 1 && <button type="button" class="fold-toggle text-link" aria-controls={id} aria-expanded="true" data-count={proj.points.length - 1} hidden>Show more</button>}
             </div>
           ))}
           <p class="mt-4 font-mono text-[0.8125rem] text-[var(--muted)]">{job.tags.map((t, i, a) => <span class="whitespace-nowrap">{t}{i < a.length - 1 && ' ·'}</span>).reduce((acc, el) => [...acc, ' ', el], [] as any[]).slice(1)}</p>
@@ -59,7 +59,7 @@ const lists = experience.map((job) => ({
 </section>
 
 <!--
-  Phones only: fold each bullet list down to its key bullet (the one with the headline number),
+  Phones only: for roles with `fold: true` (just the tallest card, GovTech), fold each bullet list down to its key bullet (the one with the headline number),
   with a "Show N more" link. Inline so it runs before first paint, avoiding a jump.
   Without JS, or from 640px up, every bullet shows.
 -->
