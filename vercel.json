@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "vincentgoh\\.vercel\\.app" }],
+      "destination": "https://vincentgoh.dev/:path*",
+      "permanent": true
+    }
+  ]
+}
