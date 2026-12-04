@@ -8,7 +8,8 @@ interface Props {
 }
 
 const {
-  title = `${profile.name} · ${profile.tagline}`,
+  // Browser tab: just the name, so it fits a tab without being cut off.
+  title = profile.name,
   description = `${profile.summary[0]} ${profile.summary.at(-1)}`,
 } = Astro.props;
 
@@ -32,7 +33,8 @@ const ogImage = site ? new URL('/og.png', site).href : undefined;
     <meta name="theme-color" content="#f3ecdf" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
+    <!-- Link previews (LinkedIn, Slack, iMessage) have room for the full line. -->
+    <meta property="og:title" content={`${profile.name} · ${profile.tagline}`} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     {ogImage && <meta property="og:image" content={ogImage} />}
