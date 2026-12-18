@@ -141,7 +141,7 @@ export const projects: Project[] = [
   {
     title: 'Graph-Based Fraud Detection',
     description:
-      'Detects illicit Bitcoin transactions under a strict temporal split. XGBoost reached 0.79 PR-AUC, 7× random precision on an investigator’s top 20, and no graph model beat it. I traced a collapse from 0.92 to 0.04 to a dark-market shutdown, and showed the cost-based threshold raises nearly 4× more alerts than investigators can review.',
+      'Detects illicit Bitcoin transactions under a strict temporal split. XGBoost reached 0.79 PR-AUC, 7× random precision on an investigator’s top 20, and no graph model beat it. After a dark-market shutdown it caught 2% of known illicit transactions, down from 84%, yet kept raising alerts; the live demo shows it step by step.',
     tags: ['PyTorch Geometric', 'XGBoost', 'Neo4j', 'MLflow', 'SHAP'],
     repo: 'https://github.com/vincentgoh0902/fraud-graph-detection',
     demo: 'https://vincentgoh0902.github.io/fraud-graph-detection/',
