@@ -6,9 +6,10 @@ import headshot from '../assets/headshot.jpg';
 import { profile, experience } from '../data/site';
 ---
 
-<section id="top" class="pt-32 pb-8 md:pt-28">
+<section id="top" class="pt-32 pb-14 sm:pb-16 md:pt-28">
   <div class="mx-auto max-w-5xl px-4">
-    <div class="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
+    <!-- Photo beside the name at every size; smaller on phones so the contact buttons fit the first screen. -->
+    <div class="flex items-center gap-4 sm:gap-7">
       <!-- Decorative: the name is in the h1 right beside it. -->
       <Image
         src={headshot}
@@ -20,9 +21,9 @@ import { profile, experience } from '../data/site';
         quality={80}
         loading="eager"
         fetchpriority="high"
-        class="size-[88px] shrink-0 rounded-full object-cover sm:size-28"
+        class="size-[4.5rem] shrink-0 rounded-full object-cover sm:size-28"
       />
-      <h1 class="text-5xl leading-[1.05] font-bold tracking-tight sm:text-7xl">{profile.name}</h1>
+      <h1 class="text-[clamp(2rem,10.5vw,3rem)] leading-[1.05] font-bold tracking-tight sm:text-7xl">{profile.name}</h1>
     </div>
     <p class="mt-5 font-mono text-[0.8125rem] text-[var(--muted)]">{profile.tagline}</p>
 

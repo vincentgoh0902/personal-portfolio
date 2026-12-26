@@ -61,7 +61,7 @@ body {
   color: var(--bg);
 }
 
-/* One focus ring for every control. Colour is reserved for focus and link hover. */
+/* One focus ring for every control. Green is for focus, hover, the current nav link and key figures. */
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
@@ -121,11 +121,11 @@ dd {
   transform: none;
 }
 
-/* The section being read: full ink with a ruled underline, like a marked page. */
+/* The section being read: green with a ruled underline, like a marked page. */
 .nav-link[aria-current] {
-  color: var(--text);
+  color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: var(--border-strong);
+  text-decoration-color: currentColor;
   text-underline-offset: 0.4em;
 }
 
@@ -138,6 +138,29 @@ dd {
 .text-link:hover {
   color: var(--accent);
   text-decoration-color: currentColor;
+}
+
+/* A still of a project's demo: flat, hairline edge, green edge on hover. Dimmed at night so it doesn't glare. */
+.shot {
+  display: block;
+  align-self: start;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: border-color 0.2s;
+}
+.shot:hover {
+  border-color: var(--accent);
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+[data-theme='dark'] .shot img {
+  opacity: 0.85;
 }
 
 /* Small company logo (CompanyMark), straight on the page like the big Experience logos.
@@ -193,6 +216,11 @@ dd {
   width: 2rem;
   height: 2rem;
   font-size: 0.625rem;
+}
+
+/* The headline result of each role or project: first in its list and a step larger. */
+[data-points] > .is-key {
+  font-size: 1.0625rem;
 }
 
 /* Phones: a folded bullet list shows only its key bullet (see Experience.astro). */
@@ -254,7 +282,6 @@ dd {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* A fixed box the width of the wordmarks, so a narrow emblem (CPF) sits centred, not flush left. */
   width: 12.5rem;
   height: 6rem;
   margin-bottom: 0.75rem;
@@ -271,6 +298,14 @@ dd {
   display: none;
 }
 @media (min-width: 40rem) {
+  /* Flush left, on the same edge as the date below. */
+  .exp-banner {
+    justify-content: flex-start;
+  }
+  /* The animated logo (the only one in a <picture>) has a sliver of blank space on its left. */
+  .exp-banner picture img {
+    margin-left: -5px;
+  }
   .exp-banner .banner-phone {
     display: none;
   }

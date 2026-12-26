@@ -3,14 +3,16 @@
 // in bold so the evidence is findable at a glance. Ignores digits inside names like Neo4j, m6A or Recall@10.
 interface Props {
   text: string;
+  // Sets the figures in green. Only for each role's key bullet.
+  accent?: boolean;
 }
-const { text } = Astro.props;
+const { text, accent = false } = Astro.props;
 
-const num = String.raw`\d+(?:\.\d+)?(?:%|k)?`;
+const num = String.raw`\d+(?:,\d{3})*(?:\.\d+)?(?:%|k|×)?`;
 // Figures written in words, which the numeric pattern can't see.
 const wordFigures = String.raw`days of manual work to minutes|about three days`;
 const figure = new RegExp(
-  String.raw`(?<![\w@])(?:${wordFigures}|${num}(?:\s+(?:to|→|of)\s+${num})?(?:\s+(?:test\s+)?(?:PR-AUC|ROC AUC))?)(?![\w@])`,
+  String.raw`(?<![\w@])(?:${wordFigures}|${num}(?:\s+(?:to|→|of(?:\s+the)?)\s+${num})?(?:\s+(?:test\s+)?(?:PR-AUC|ROC AUC))?)(?![\w@])`,
   'g',
 );
 
@@ -25,4 +27,4 @@ for (const m of text.matchAll(figure)) {
 if (last < text.length) parts.push({ text: text.slice(last), figure: false });
 ---
 
-{parts.map((p) => (p.figure ? <strong class:list={['font-semibold', p.nowrap && 'whitespace-nowrap']}>{p.text}</strong> : p.text))}
+{parts.map((p) => (p.figure ? <strong class:list={['font-semibold', accent && 'text-[var(--accent)]', p.nowrap && 'whitespace-nowrap']}>{p.text}</strong> : p.text))}

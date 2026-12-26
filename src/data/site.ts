@@ -40,7 +40,8 @@ export type Experience = {
   // Phones: fold this role's bullet lists down to one key bullet with a "Show N more" link.
   // Only worth it for the tallest card (it sets the swipe row's height); shorter cards show everything.
   fold?: boolean;
-  // When folded, the bullet (0-based) that stays visible. Defaults to the first.
+  // The bullet (0-based) with the headline result: shown first and slightly larger, and the one that
+  // stays visible when folded. Defaults to the first.
   keyPoint?: number;
   // Optional: several projects under one role, each shown as its own sub-heading.
   projects?: { name: string; summary: string; points: string[]; keyPoint?: number }[];
@@ -127,6 +128,8 @@ export type Project = {
   repo?: string;
   demo?: string;
   note?: string;
+  // File name (no extension) of a 16:10 screenshot of the demo in src/assets/projects/.
+  image?: string;
 };
 
 export const projects: Project[] = [
@@ -137,6 +140,7 @@ export const projects: Project[] = [
     tags: ['LangGraph', 'MCP', 'FastAPI', 'Claude API', 'PostgreSQL'],
     repo: 'https://github.com/vincentgoh0902/trip-feasibility',
     demo: 'https://trip-feasibility.tail9b08fe.ts.net/',
+    image: 'trip-feasibility',
   },
   {
     title: 'Graph-Based Fraud Detection',
@@ -145,6 +149,7 @@ export const projects: Project[] = [
     tags: ['PyTorch Geometric', 'XGBoost', 'Neo4j', 'MLflow', 'SHAP'],
     repo: 'https://github.com/vincentgoh0902/fraud-graph-detection',
     demo: 'https://vincentgoh0902.github.io/fraud-graph-detection/',
+    image: 'fraud-graph-detection',
   },
   {
     title: 'Predicting m6A RNA Modification',

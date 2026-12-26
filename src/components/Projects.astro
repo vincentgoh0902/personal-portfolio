@@ -1,37 +1,52 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import SectionHeading from './SectionHeading.astro';
 import Icon from './Icon.astro';
 import Figures from './Figures.astro';
 import { projects } from '../data/site';
+
+const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*.webp', { eager: true });
+const shot = (name?: string) => (name ? shots[`../assets/projects/${name}.webp`]?.default : undefined);
 ---
 
-<section id="projects" class="mx-auto max-w-5xl px-4 pb-8">
+<section id="projects" class="mx-auto max-w-5xl px-4 pb-14 sm:pb-20">
   <SectionHeading title="Projects" />
 
+  <!-- Text on the left, a still of the demo on the right. On phones the still sits above the title. -->
   <ol class="divide-y divide-[var(--border)]">
-    {projects.map((p) => (
-      <li class="grid gap-4 py-8 first:pt-0 last:pb-0 sm:grid-cols-[14.5rem_1fr] sm:gap-8">
-        <article class="max-w-[34rem] sm:col-start-2 sm:row-start-1">
-          <h3 class="text-[1.3125rem] leading-[1.875rem] font-semibold tracking-tight">{p.title}</h3>
-          <p class="mt-2"><Figures text={p.description} /></p>
-          <p class="mt-3 font-mono text-[0.8125rem] text-[var(--muted)]">{p.tags.map((t, i, a) => <span class="whitespace-nowrap">{t}{i < a.length - 1 && ' ·'}</span>).reduce((acc, el) => [...acc, ' ', el], [] as any[]).slice(1)}</p>
-        </article>
-        {(p.note || p.demo || p.repo) && (
-          <div class="flex flex-wrap items-center gap-2 sm:col-start-1 sm:row-start-1 sm:w-fit sm:flex-col sm:items-stretch">
-            {p.note && <p class="font-mono text-[0.8125rem] text-[var(--muted)] sm:pt-1.5">{p.note}</p>}
-            {p.demo && (
-              <a href={p.demo} target="_blank" rel="noopener" class="btn btn-secondary px-3.5">
-                <Icon name="external" /> Live demo<span class="sr-only"> of {p.title} (opens in a new tab)</span>
-              </a>
+    {projects.map((p) => {
+      const image = shot(p.image);
+      return (
+        <li class="grid gap-5 py-10 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_19rem] md:gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-10">
+          <article class="max-w-[34rem]">
+            <h3 class="text-[1.3125rem] leading-[1.875rem] font-semibold tracking-tight">{p.title}</h3>
+            <p class="mt-2"><Figures text={p.description} /></p>
+            <p class="mt-3 font-mono text-[0.8125rem] text-[var(--muted)]">{p.tags.map((t, i, a) => <span class="whitespace-nowrap">{t}{i < a.length - 1 && ' ·'}</span>).reduce((acc, el) => [...acc, ' ', el], [] as any[]).slice(1)}</p>
+            {(p.note || p.demo || p.repo) && (
+              <div class="mt-5 flex flex-wrap items-center gap-2">
+                {p.note && <p class="font-mono text-[0.8125rem] text-[var(--muted)]">{p.note}</p>}
+                {p.demo && (
+                  <a href={p.demo} target="_blank" rel="noopener" class="btn btn-secondary px-3.5">
+                    <Icon name="external" /> Live demo<span class="sr-only"> of {p.title} (opens in a new tab)</span>
+                  </a>
+                )}
+                {p.repo && (
+                  <a href={p.repo} target="_blank" rel="noopener" class="btn btn-secondary px-3.5">
+                    <Icon name="github" /> Code<span class="sr-only"> for {p.title} (opens in a new tab)</span>
+                  </a>
+                )}
+              </div>
             )}
-            {p.repo && (
-              <a href={p.repo} target="_blank" rel="noopener" class="btn btn-secondary px-3.5">
-                <Icon name="github" /> Code<span class="sr-only"> for {p.title} (opens in a new tab)</span>
-              </a>
-            )}
-          </div>
-        )}
-      </li>
-    ))}
+          </article>
+          {image && p.demo && (
+            // Same destination as the "Live demo" button, so it's skipped by keyboards and screen readers.
+            <a href={p.demo} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" class="shot order-first md:order-none md:mt-1.5">
+              <Image src={image} alt="" widths={[416, 640, 832, 1280]} sizes="(min-width: 64rem) 26rem, (min-width: 48rem) 19rem, calc(100vw - 2rem)" format="webp" quality={80} loading="lazy" />
+            </a>
+          )}
+        </li>
+      );
+    })}
   </ol>
 </section>
